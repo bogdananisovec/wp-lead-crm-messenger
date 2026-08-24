@@ -1,0 +1,28 @@
+.lead-crm-success-actions {
+	display: grid;
+	gap: 10px;
+	margin-top: 18px;
+}
+
+.lead-crm-success-action {
+	align-items: center;
+	background: var(--lead-crm-action-color, #b86f53);
+	color: #fff;
+	display: inline-flex;
+	font-size: 16px;
+	font-weight: 600;
+	justify-content: center;
+	line-height: 1.2;
+	min-height: 52px;
+	padding: 14px 22px;
+	text-decoration: none;
+	transition: transform 0.2s ease, filter 0.2s ease;
+	width: 100%;
+}
+
+.lead-crm-success-action:hover,
+.lead-crm-success-action:focus-visible {
+	color: #fff;
+	filter: brightness(0.9);
+	transform: translateY(-2px);
+}

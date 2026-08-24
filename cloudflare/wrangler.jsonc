@@ -1,0 +1,45 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "lead-crm-messenger-relay-demo",
+	"main": "worker.js",
+	"compatibility_date": "2026-08-08",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	"triggers": {
+		"crons": ["* * * * *"]
+	},
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "ROUTE_RECORDS",
+				"class_name": "RouteRecord"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["RouteRecord"]
+		}
+	],
+	"env": {
+		"local": {
+			"name": "lead-crm-messenger-relay-local",
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "ROUTE_RECORDS",
+						"class_name": "RouteRecord"
+					}
+				]
+			},
+			"vars": {
+				"DEFAULT_SITE_KEY": "local",
+				"DEBUG_UPSTREAM_STATUS": "1"
+			}
+		}
+	}
+}

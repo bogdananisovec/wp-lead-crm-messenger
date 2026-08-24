@@ -1,0 +1,17 @@
+name = "lead-crm-messenger-relay"
+main = "worker.js"
+compatibility_date = "2026-08-08"
+
+[vars]
+DEFAULT_SITE_KEY = "main"
+# Store REGISTRATION_SECRET, TELEGRAM_WEBHOOK_SECRET and optional
+# SITE_ROUTES_JSON/SITE_AUTH_HEADERS_JSON with `wrangler secret put`.
+# Prefer wrangler.jsonc for new deployments.
+
+[[durable_objects.bindings]]
+name = "ROUTE_RECORDS"
+class_name = "RouteRecord"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RouteRecord"]
