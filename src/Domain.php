@@ -64,6 +64,20 @@ final class Domain
 		return preg_replace('/[^a-z0-9_-]/', '', strtolower($channel)) ?: '';
 	}
 
+	public static function contact_method_label(string $channel): string
+	{
+		$channel = self::normalize_channel($channel);
+		$labels = array(
+			'phone'    => 'Телефон',
+			'telegram' => 'Telegram',
+			'max'      => 'MAX',
+			'whatsapp' => 'WhatsApp',
+			'email'    => 'Email',
+		);
+
+		return $labels[$channel] ?? $channel;
+	}
+
 	public static function build_callback(string $action, int $lead_id, string $site_key, string $secret): string
 	{
 		$action   = preg_replace('/[^a-z_]/', '', strtolower($action)) ?: '';

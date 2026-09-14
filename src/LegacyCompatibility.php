@@ -46,7 +46,7 @@ final class LegacyCompatibility
 		);
 		wp_localize_script('lead-crm-messenger-frontend', 'leadCrmMessenger', array(
 			'ajaxUrl'             => admin_url('admin-ajax.php'),
-			'nonce'               => wp_create_nonce('lead_crm_submit_lead'),
+			'nonce'               => wp_create_nonce('design_interera_submit_lead'),
 			'redirectAfterSubmit' => !empty(Settings::value('redirect_after_submit')),
 			'workerUrl'           => untrailingslashit((string) Settings::value('worker_url')),
 			'siteKey'             => (string) Settings::value('site_key', 'main'),

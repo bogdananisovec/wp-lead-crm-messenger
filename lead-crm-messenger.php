@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Lead CRM Messenger
  * Description: CRM for website leads with Telegram/MAX client chats and one Telegram forum topic per lead.
- * Version: 1.4.3
+ * Version: 1.5.4
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Bogdan Anisovec
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('LEAD_CRM_MESSENGER_VERSION', '1.4.3');
+define('LEAD_CRM_MESSENGER_VERSION', '1.5.4');
 define('LEAD_CRM_MESSENGER_FILE', __FILE__);
 define('LEAD_CRM_MESSENGER_DIR', plugin_dir_path(__FILE__));
 define('LEAD_CRM_MESSENGER_URL', plugin_dir_url(__FILE__));

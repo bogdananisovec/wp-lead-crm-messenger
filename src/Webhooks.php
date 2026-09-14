@@ -144,6 +144,10 @@ final class Webhooks
 		if (preg_match('/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]+)$/', $text, $matches)) {
 			$lead_id = $this->repository->find_by_payload($matches[1]);
 			if ($lead_id) {
+				$activated = $this->repository->activate_pending($lead_id);
+				if (is_wp_error($activated)) {
+					return new \WP_REST_Response(array('ok' => false, 'error' => 'activation_failed'), 503);
+				}
 				$this->forum->bind_telegram($lead_id, $message);
 				$this->forum->send_telegram_chat((string) $chat['id'], "Заявка подключена. Менеджер ответит вам здесь.\n\n" . $this->repository->summary($lead_id), $lead_id);
 			} else {
@@ -176,6 +180,10 @@ final class Webhooks
 			$lead_id = $this->repository->find_by_payload((string) ($update['payload'] ?? ''));
 			$chat_id = sanitize_text_field((string) ($update['chat_id'] ?? ($update['user']['user_id'] ?? '')));
 			if ($lead_id && $chat_id) {
+				$activated = $this->repository->activate_pending($lead_id);
+				if (is_wp_error($activated)) {
+					return new \WP_REST_Response(array('ok' => false, 'error' => 'activation_failed'), 503);
+				}
 				$this->forum->bind_max($lead_id, $update);
 				$this->forum->send_max_chat($chat_id, "Заявка подключена. Менеджер ответит вам здесь.\n\n" . $this->repository->summary($lead_id), $lead_id);
 			}

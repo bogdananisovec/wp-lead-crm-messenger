@@ -38,7 +38,7 @@ Telegram/MAX tokens and global webhooks are stored in Cloudflare Worker. WordPre
 == Existing design-interera theme ==
 
 The plugin disables the old lead CRM callbacks at runtime and keeps the existing
-lead_crm_submit_lead AJAX contract. No theme file needs to be deleted.
+design_interera_submit_lead AJAX contract. No theme file needs to be deleted.
 
 == Security ==
 

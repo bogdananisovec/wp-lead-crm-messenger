@@ -82,7 +82,7 @@ final class Repository
 
 	public function ajax_submit(): void
 	{
-		check_ajax_referer('lead_crm_submit_lead', 'nonce');
+		check_ajax_referer('design_interera_submit_lead', 'nonce');
 		if (empty(Settings::value('enabled'))) {
 			wp_send_json_error(array('message' => __('CRM временно отключена.', 'lead-crm-messenger')), 503);
 		}
@@ -95,16 +95,18 @@ final class Repository
 		unset($data['action'], $data['nonce'], $data['website']);
 		$channel         = Domain::normalize_channel((string) ($data['messenger'] ?? ''));
 		$messenger_entry = !empty($data['messenger_entry']) && in_array($channel, array('telegram', 'max'), true);
+		$has_contact     = $this->has_contact($data);
 
 		if (!$messenger_entry && empty($data['privacy_optional']) && empty($data['privacy'])) {
 			wp_send_json_error(array('message' => __('Подтвердите согласие на обработку персональных данных.', 'lead-crm-messenger')), 422);
 		}
 
-		if (!$messenger_entry && !in_array($channel, array('telegram', 'max'), true) && !$this->has_contact($data)) {
+		if (!$messenger_entry && !in_array($channel, array('telegram', 'max'), true) && !$has_contact) {
 			wp_send_json_error(array('message' => __('Заполните телефон или email.', 'lead-crm-messenger')), 422);
 		}
 
-		$lead_id = $this->create($data);
+		$defer   = self::should_defer_messenger_lead($channel, !empty(Settings::value('defer_messenger_leads'))) && !$has_contact;
+		$lead_id = $defer ? $this->create_pending($data) : $this->create($data);
 		if (is_wp_error($lead_id)) {
 			wp_send_json_error(array('message' => __('Не удалось сохранить заявку.', 'lead-crm-messenger')), 500);
 		}
@@ -113,7 +115,7 @@ final class Repository
 			'message'             => sanitize_text_field($data['success_message'] ?? __('Спасибо! Мы скоро свяжемся с вами.', 'lead-crm-messenger')),
 			'lead_id'             => $lead_id,
 			'preferred_messenger' => $channel,
-			'messengers'          => $this->messenger_links($lead_id),
+			'messengers'          => $has_contact ? array() : $this->messenger_links($lead_id),
 		);
 
 		wp_send_json_success(apply_filters('lead_crm_submission_response', $response, $lead_id, $data));
@@ -149,12 +151,84 @@ final class Repository
 		return false;
 	}
 
+	public static function should_defer_messenger_lead(string $channel, bool $enabled): bool
+	{
+		return $enabled && in_array(Domain::normalize_channel($channel), array('telegram', 'max'), true);
+	}
+
 	public function create(array $data)
+	{
+		$id = $this->insert_lead($data, 'private');
+		if (is_wp_error($id)) {
+			return $id;
+		}
+
+		$this->finalize_created((int) $id, $data);
+
+		return $id;
+	}
+
+	public function create_pending(array $data)
+	{
+		$id = $this->insert_lead($data, 'auto-draft');
+		if (is_wp_error($id)) {
+			return $id;
+		}
+
+		update_post_meta($id, '_lead_crm_pending', '1');
+		update_post_meta($id, '_lead_crm_pending_at', time());
+
+		return $id;
+	}
+
+	public function activate_pending(int $lead_id)
+	{
+		$post = get_post($lead_id);
+		if (!$post || self::POST_TYPE !== $post->post_type || 'trash' === $post->post_status) {
+			return new \WP_Error('lead_crm_invalid_pending_lead', __('Временная заявка не найдена.', 'lead-crm-messenger'));
+		}
+		if ('1' !== (string) get_post_meta($lead_id, '_lead_crm_pending', true)) {
+			return true;
+		}
+
+		$lock_name = 'lead_crm_activate_' . $lead_id;
+		$lock_time = (int) get_option($lock_name, 0);
+		if ($lock_time && $lock_time < time() - 30) {
+			delete_option($lock_name);
+		}
+		if (!add_option($lock_name, time(), '', 'no')) {
+			return new \WP_Error('lead_crm_activation_busy', __('Заявка уже подключается.', 'lead-crm-messenger'));
+		}
+
+		try {
+			if ('1' !== (string) get_post_meta($lead_id, '_lead_crm_pending', true)) {
+				return true;
+			}
+			$result = wp_update_post(array(
+				'ID'          => $lead_id,
+				'post_status' => 'private',
+			), true);
+			if (is_wp_error($result)) {
+				return $result;
+			}
+
+			$data = get_post_meta($lead_id, '_lead_data', true);
+			$this->finalize_created($lead_id, is_array($data) ? $data : array());
+			delete_post_meta($lead_id, '_lead_crm_pending');
+			update_post_meta($lead_id, '_lead_crm_activated_at', time());
+
+			return true;
+		} finally {
+			delete_option($lock_name);
+		}
+	}
+
+	private function insert_lead(array $data, string $post_status)
 	{
 		$name = $this->name_from_data($data);
 		$id   = wp_insert_post(array(
 			'post_type'    => self::POST_TYPE,
-			'post_status'  => 'private',
+			'post_status'  => $post_status,
 			'post_title'   => $name ? $name : __('Новая заявка', 'lead-crm-messenger'),
 			'post_content' => '',
 		), true);
@@ -164,7 +238,6 @@ final class Repository
 		}
 
 		$channel = Domain::normalize_channel((string) ($data['messenger'] ?? ''));
-		update_post_meta($id, '_lead_status', 'new');
 		update_post_meta($id, '_lead_data', $data);
 		$phone = $this->first_value($data, array('phone', 'tel', 'telephone'));
 		update_post_meta($id, '_lead_phone', $phone);
@@ -176,15 +249,25 @@ final class Repository
 		update_post_meta($id, '_lead_crm_token', bin2hex(random_bytes(12)));
 		update_post_meta($id, '_lead_created_ip', $this->request_ip());
 
+		return $id;
+	}
+
+	private function finalize_created(int $id, array $data): void
+	{
+		if ('1' === (string) get_post_meta($id, '_lead_crm_created_fired', true)) {
+			return;
+		}
+
+		$channel = Domain::normalize_channel((string) ($data['messenger'] ?? ''));
+		update_post_meta($id, '_lead_status', 'new');
 		$this->add_message($id, 'system', __('Заявка создана.', 'lead-crm-messenger'), array('channel' => $channel));
 		$initial_message = $this->first_value($data, array('message', 'comment', 'question', 'description', 'details'));
 		if ($initial_message) {
 			$this->add_message($id, 'lead', $initial_message, array('channel' => 'website'));
 		}
+		update_post_meta($id, '_lead_crm_created_fired', '1');
 		do_action('lead_crm_after_lead_created', $id, $data);
 		do_action('design_interera_after_lead_created', $id, $data);
-
-		return $id;
 	}
 
 	public function messenger_links(int $lead_id): array
@@ -328,6 +411,10 @@ final class Repository
 		$phone   = (string) get_post_meta($lead_id, '_lead_phone', true);
 		$email   = (string) get_post_meta($lead_id, '_lead_email', true);
 		$source  = (string) get_post_meta($lead_id, '_lead_source_url', true);
+		$contact_method = Domain::normalize_channel((string) ($data['messenger'] ?? ''));
+		if ('' === $contact_method) {
+			$contact_method = Domain::normalize_channel((string) get_post_meta($lead_id, '_lead_crm_channel', true));
+		}
 
 		if ($name) {
 			$lines[] = 'Клиент: ' . $name;
@@ -341,8 +428,11 @@ final class Repository
 		if ($source) {
 			$lines[] = 'Источник: ' . $source;
 		}
+		if ('' !== $contact_method) {
+			$lines[] = 'Способ связи: ' . Domain::contact_method_label($contact_method);
+		}
 
-		$ignored = array('privacy', 'privacy_optional', 'success_message', 'source_url', 'source_title', 'messenger_entry', 'metrika_client_id', 'website');
+		$ignored = array('privacy', 'privacy_optional', 'success_message', 'source_url', 'source_title', 'messenger', 'messenger_entry', 'metrika_client_id', 'website');
 		foreach ($data as $key => $value) {
 			if (in_array($key, $ignored, true) || in_array($key, array('name', 'full_name', 'client_name', 'phone', 'tel', 'telephone', 'email', 'mail'), true)) {
 				continue;

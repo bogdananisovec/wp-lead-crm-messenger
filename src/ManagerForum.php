@@ -146,8 +146,11 @@ final class ManagerForum
 			$status      = substr($data['action'], 7);
 			$telegram_id = (string) ($user['id'] ?? '');
 			if (!$this->repository->manager_can_reply($lead_id, $telegram_id)) {
-				$this->transport->answer_callback($callback_id, __('Сначала возьмите заявку в работу.', 'lead-crm-messenger'), true, array('lead_id' => $lead_id));
-				return;
+				$claim = $this->repository->claim($lead_id, $user);
+				if (!$claim['ok']) {
+					$this->transport->answer_callback($callback_id, $claim['message'], true, array('lead_id' => $lead_id));
+					return;
+				}
 			}
 			if (!$this->repository->set_status($lead_id, $status)) {
 				$this->transport->answer_callback($callback_id, __('Неизвестный статус.', 'lead-crm-messenger'), true, array('lead_id' => $lead_id));
@@ -184,8 +187,12 @@ final class ManagerForum
 			return true;
 		}
 		if (!$this->repository->manager_can_reply($lead_id, $normalized['telegram_user_id'])) {
-			$this->send_to_topic($lead_id, '⚠️ Сначала нажмите «Взять в работу». Ответ клиенту не отправлен.');
-			return true;
+			$user = isset($message['from']) && is_array($message['from']) ? $message['from'] : array();
+			$claim = $this->repository->claim($lead_id, $user);
+			if (!$claim['ok']) {
+				$this->send_to_topic($lead_id, '⚠️ ' . $claim['message'] . ' Ответ клиенту не отправлен.');
+				return true;
+			}
 		}
 
 		$result = $this->send_to_client($lead_id, $normalized['text']);
@@ -358,9 +365,7 @@ final class ManagerForum
 	private function card_text(int $lead_id): string
 	{
 		$manager = (string) get_post_meta($lead_id, '_lead_crm_manager_name', true);
-		$channel = (string) get_post_meta($lead_id, '_lead_crm_channel', true);
 		$text    = "📋 " . $this->repository->summary($lead_id);
-		$text   .= "\nКанал: " . ($channel ?: 'ещё не подключён');
 		$text   .= "\nОтветственный: " . ($manager ?: 'не назначен');
 		$text   .= "\nCRM: " . admin_url('post.php?post=' . $lead_id . '&action=edit');
 
@@ -372,12 +377,6 @@ final class ManagerForum
 		$site   = (string) Settings::value('site_key', 'main');
 		$secret = (string) Settings::value('callback_secret');
 		$rows   = array();
-		if (!get_post_meta($lead_id, '_lead_crm_manager_name', true)) {
-			$rows[] = array(array(
-				'text'          => '🙋 Взять в работу',
-				'callback_data' => Domain::build_callback('claim', $lead_id, $site, $secret),
-			));
-		}
 		$rows[] = array(
 			array(
 				'text'          => '🟢 Целевой',

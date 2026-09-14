@@ -1,59 +1,47 @@
 # WP Lead CRM Messenger
 
-English | [Deutsch](README.de.md)
+A WordPress plugin that brings website enquiries, messenger conversations and call events into one manager workflow.
 
-## Overview
+[Deutsch](README.de.md) · [Developer portfolio](https://portfolio.bogdananisovec.workers.dev/)
 
-WP Lead CRM Messenger is a custom WordPress plugin demo for capturing leads, managing them as CRM records, and synchronizing conversations with external messenger and automation services.
+![Project preview](docs/preview-1.webp)
 
-This repository is a sanitized portfolio version. Client-specific data, credentials, production endpoints and proprietary content have been removed or replaced with demo values.
+![Project preview](docs/preview-2.webp)
 
-## My Role
+## My contribution
 
-I designed and implemented the plugin architecture, lead workflow, WordPress admin UI, AJAX submission flow, REST/webhook endpoints, and integration adapters as part of commercial WordPress development work.
+I developed the plugin, WordPress admin screens, lead lifecycle and messenger/Worker integration. The original system is used on multiple websites.
 
-## Key Features
+## Features
 
-- Custom post type based lead CRM inside WordPress.
-- AJAX lead capture with nonce validation and structured metadata.
-- REST API webhook endpoints for messenger and call-tracking callbacks.
-- PHP OOP service layer for repository, settings, outbox, messenger clients, and relay endpoints.
-- Admin UI for lead status, manager assignment, failed outbox jobs, and integration settings.
-- Demo Cloudflare Worker relay adapter for keeping production bot tokens outside WordPress.
+- Lead records with status, responsible manager and conversation history.
+- Telegram manager topics, two-way text conversations and ownership claiming.
+- Telegram/MAX, Gudok call events, REST intake and Metrika status events.
+- Signed relay registration, queued delivery, retries and duplicate protection.
 
-## Tech Stack
+## Stack and structure
 
-PHP, WordPress Plugin API, REST API, AJAX, JavaScript, Cloudflare Workers, Telegram/MAX-style messenger adapters, webhook integrations.
+PHP, WordPress REST API, JavaScript, Cloudflare Workers / Durable Objects
 
-## What This Repository Demonstrates
+`src/` contains PHP services; `cloudflare/` contains the relay; `tests/` covers domain rules and mocked routing.
 
-- Custom WordPress plugin development beyond theme-level form handling.
-- Maintainable PHP OOP architecture in a WordPress environment.
-- Integration boundaries for messengers, analytics, and call-tracking systems.
-- Secure-by-default portfolio sanitization using placeholders instead of real credentials.
+## Local setup
 
-## Architecture / Implementation
+1. Use a separate WordPress installation with PHP 8.2 or newer.
+2. Copy this repository into `wp-content/plugins/wp-lead-crm-messenger` and activate it.
+3. Configure your own relay URL and fresh test credentials in CRM settings. The public package has no preconfigured bot or registration secret.
+4. Follow [Worker setup](cloudflare/README.md) for an isolated test relay.
 
-- `lead-crm-messenger.php` bootstraps the plugin.
-- `src/Repository.php` owns lead persistence, AJAX capture, duplicate handling, and CRM metadata.
-- `src/Webhooks.php` exposes REST webhook handlers.
-- `src/Outbox.php` implements queued delivery/retry behavior.
-- `src/Admin.php` renders integration and CRM admin screens.
-- `cloudflare/` contains a sanitized relay adapter example.
+## Validation
 
-## Setup
+`php tests/run.php`
 
-1. Copy the repository into `wp-content/plugins/wp-lead-crm-messenger`.
-2. Activate the plugin in WordPress admin.
-3. Configure demo values in the plugin settings screen.
-4. For relay experiments, copy `.env.example` into the appropriate secret store and replace placeholders.
+`node tests/worker-router.mjs`
 
-No real bot token, OAuth token, webhook secret, chat ID, customer lead, private domain, or production endpoint is included.
+WordPress integration tests require a separate configured WordPress database; do not run them against customer data.
 
-## Screenshots
+## Scope of this public copy
 
-Screenshots are not included because the original admin screens contained commercial client context. Add new screenshots from a synthetic WordPress demo install before publishing marketing material.
+The included screenshots are illustrative UI presentations with synthetic data, not production customer records. Manager-to-client photo/document delivery is not implemented. External messenger and call-provider delivery requires separate integration testing.
 
-## Notes
-
-This is a portfolio/demo repository, not a production drop-in integration. Review the relay adapter and create fresh demo credentials before testing external services.
+This is a standalone portfolio source copy. Production databases, credentials, customer records and local runtime data are excluded. Third-party packages and assets retain their respective rights; their inclusion does not imply authorship.

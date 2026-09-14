@@ -8,11 +8,11 @@ final class PackageDefaults
 	{
 		return array(
 			'transport_mode'             => 'relay',
-			'worker_url'                 => 'https://lead-crm-relay.example.workers.dev',
+			'worker_url'                 => '',
 			'worker_registration_secret' => '',
-			'telegram_bot_username'      => 'demo_lead_bot',
-			'max_bot_username'           => 'demo_max_bot',
-			'max_api_url'                => 'https://lead-crm-relay.example.workers.dev/max-api',
+			'telegram_bot_username'      => '',
+			'max_bot_username'           => '',
+			'max_api_url'                => '',
 		);
 	}
 }

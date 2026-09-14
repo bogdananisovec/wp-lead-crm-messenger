@@ -1,59 +1,19 @@
 # WP Lead CRM Messenger
 
-[English](README.md) | Deutsch
+Individuelles WordPress-Plugin für Lead-Management, Messenger-Kommunikation und Anrufereignisse.
 
-## Überblick
+[English / Setup / Validierung](README.md) · [Portfolio](https://portfolio.bogdananisovec.workers.dev/)
 
-WP Lead CRM Messenger ist eine Demo eines individuellen WordPress-Plugins zur Erfassung von Leads, Verwaltung als CRM-Einträge und Synchronisierung mit externen Messenger- und Automatisierungsdiensten.
+## Mein Beitrag
 
-Dieses Repository ist eine bereinigte Portfolio-Version. Kundenspezifische Daten, Zugangsdaten, produktive Endpunkte und proprietäre Inhalte wurden entfernt oder durch Demo-Werte ersetzt.
+Entwicklung des Plugins, der CRM-Oberfläche, der Lead-Logik und der Worker-Anbindung. Das ursprüngliche System wird auf mehreren Websites eingesetzt.
 
-## Meine Rolle
+## Schwerpunkte
 
-Ich habe die Plugin-Architektur, den Lead-Workflow, die WordPress-Adminoberfläche, den AJAX-Erfassungsprozess, REST/Webhook-Endpunkte und Integrationsadapter im Rahmen kommerzieller WordPress-Entwicklung umgesetzt.
+Telegram/MAX, Manager-Zuordnung, Statusverlauf, Gudok, REST-Schnittstellen, Warteschlange und signierte Registrierung.
 
-## Hauptfunktionen
+## Umfang dieser Veröffentlichung
 
-- Lead-CRM auf Basis eines Custom Post Type.
-- AJAX Lead Capture mit Nonce-Prüfung und strukturierten Metadaten.
-- REST API Endpunkte für Messenger- und Call-Tracking-Webhooks.
-- PHP-OOP-Schicht für Repository, Einstellungen, Outbox, Messenger-Clients und Relay-Endpunkte.
-- Admin UI für Lead-Status, Manager-Zuweisung, fehlgeschlagene Jobs und Integrationsparameter.
-- Bereinigter Cloudflare-Worker-Relay als Beispiel für externe Token-Verwaltung.
+Die Abbildungen zeigen eine illustrative Demo mit synthetischen Daten. Foto- und Dokumentversand vom Manager an den Kunden ist noch nicht implementiert.
 
-## Technologie-Stack
-
-PHP, WordPress Plugin API, REST API, AJAX, JavaScript, Cloudflare Workers, Telegram/MAX-ähnliche Messenger-Adapter, Webhook-Integrationen.
-
-## Was dieses Repository zeigt
-
-- Entwicklung eines eigenständigen WordPress-Plugins statt einfacher Theme-Formulare.
-- Wartbare PHP-OOP-Struktur innerhalb von WordPress.
-- Klare Integrationsgrenzen für Messenger, Analytics und Call Tracking.
-- Sichere Portfolio-Bereinigung mit Platzhaltern statt realer Zugangsdaten.
-
-## Architektur / Implementation
-
-- `lead-crm-messenger.php` startet das Plugin.
-- `src/Repository.php` verwaltet Lead-Speicherung, AJAX-Erfassung, Dublettenlogik und CRM-Metadaten.
-- `src/Webhooks.php` stellt REST-Webhooks bereit.
-- `src/Outbox.php` kapselt Queue-, Retry- und Fehlerlogik.
-- `src/Admin.php` rendert CRM- und Integrationsoberflächen.
-- `cloudflare/` enthält einen bereinigten Relay-Adapter.
-
-## Setup
-
-1. Repository nach `wp-content/plugins/wp-lead-crm-messenger` kopieren.
-2. Plugin im WordPress-Adminbereich aktivieren.
-3. Demo-Werte in den Plugin-Einstellungen eintragen.
-4. Für Relay-Tests `.env.example` als Vorlage für den Secret Store verwenden.
-
-Es sind keine echten Bot-Tokens, OAuth-Tokens, Webhook-Secrets, Chat-IDs, Kundendaten, privaten Domains oder produktiven Endpunkte enthalten.
-
-## Screenshots
-
-Screenshots sind nicht enthalten, weil die ursprünglichen Adminansichten kommerziellen Kundenkontext enthielten. Für GitHub sollten neue Screenshots aus einer synthetischen Demo-Installation erstellt werden.
-
-## Hinweise
-
-Dies ist ein Portfolio-/Demo-Repository und keine produktionsfertige Integration. Relay-Adapter und externe Dienste sollten vor Tests mit frischen Demo-Zugangsdaten geprüft werden.
+Dies ist eine eigenständige Portfolio-Kopie. Zugangsdaten, produktive Datenbanken und Kundenakten sind nicht enthalten. Technische Voraussetzungen, Startbefehle und Grenzen der Validierung stehen in der [englischen Dokumentation](README.md).

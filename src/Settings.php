@@ -9,7 +9,7 @@ final class Settings
 	public static function defaults(): array
 	{
 		return array_merge(array(
-			'settings_version'       => '1.4.0',
+			'settings_version'       => '1.5.0',
 			'transport_mode'         => 'relay',
 			'enabled'              => '1',
 			'site_key'             => 'main',
@@ -40,6 +40,7 @@ final class Settings
 			'metrika_goal_in_work'  => 'lead_crm_in_work',
 			'metrika_goal_processed'=> 'lead_crm_processed',
 			'metrika_goal_bad_fit'  => 'lead_crm_bad_fit',
+			'defer_messenger_leads' => '',
 			'redirect_after_submit' => '1',
 			'delete_data'           => '',
 		), class_exists(PackageDefaults::class) ? PackageDefaults::values() : array());
@@ -67,7 +68,7 @@ final class Settings
 		$mode = isset($input['transport_mode']) && 'direct' === $input['transport_mode'] ? 'direct' : 'relay';
 
 		$settings = array(
-			'settings_version'       => '1.4.0',
+			'settings_version'       => '1.5.0',
 			'transport_mode'         => $mode,
 			'enabled'              => empty($input['enabled']) ? '' : '1',
 			'site_key'             => preg_replace('/[^a-z0-9-]/', '', strtolower(sanitize_text_field($input['site_key'] ?? 'main'))) ?: 'main',
@@ -98,6 +99,7 @@ final class Settings
 			'metrika_goal_in_work'  => self::sanitize_goal($input['metrika_goal_in_work'] ?? 'lead_crm_in_work', 'lead_crm_in_work'),
 			'metrika_goal_processed'=> self::sanitize_goal($input['metrika_goal_processed'] ?? 'lead_crm_processed', 'lead_crm_processed'),
 			'metrika_goal_bad_fit'  => self::sanitize_goal($input['metrika_goal_bad_fit'] ?? 'lead_crm_bad_fit', 'lead_crm_bad_fit'),
+			'defer_messenger_leads' => empty($input['defer_messenger_leads']) ? '' : '1',
 			'redirect_after_submit' => empty($input['redirect_after_submit']) ? '' : '1',
 			'delete_data'           => empty($input['delete_data']) ? '' : '1',
 		);
@@ -182,7 +184,7 @@ final class Settings
 				$settings[$key] = self::random_secret();
 			}
 		}
-		$settings['settings_version'] = '1.4.0';
+		$settings['settings_version'] = '1.5.0';
 
 		return $settings;
 	}

@@ -151,7 +151,7 @@
 		link.setAttribute( 'aria-busy', 'true' );
 		captureMetrikaClientId().then( function ( clientId ) {
 			var formData = new FormData();
-			formData.append( 'action', 'lead_crm_submit_lead' );
+			formData.append( 'action', 'design_interera_submit_lead' );
 			formData.append( 'nonce', leadsConfig.nonce );
 			formData.append( 'messenger_entry', '1' );
 			formData.append( 'messenger', messenger );
