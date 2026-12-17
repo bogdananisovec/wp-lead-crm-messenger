@@ -103,13 +103,17 @@ final class RelayEndpoints
 			$result = array('unchanged' => true);
 			$error = '';
 		}
+		$claim = $this->outbox->claim_result($uuid, $lease_id);
+		if (null === $claim) {
+			return new \WP_REST_Response(array('ok' => false, 'error' => 'lease_mismatch'), 409);
+		}
 		if ($ok && !$this->processor->apply($job, true, $result, '')) {
 			$ok = false;
 			$error = __('Не удалось применить результат провайдера.', 'lead-crm-messenger');
 		} elseif (!$ok) {
 			$this->processor->apply($job, false, array(), $error);
 		}
-		if (!$this->outbox->acknowledge($uuid, $lease_id, $ok, $result, $error)) {
+		if (!$this->outbox->acknowledge($uuid, $claim, $ok, $result, $error)) {
 			return new \WP_REST_Response(array('ok' => false, 'error' => 'lease_mismatch'), 409);
 		}
 

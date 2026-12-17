@@ -38,6 +38,8 @@ PHP, WordPress REST API, JavaScript, Cloudflare Workers / Durable Objects
 
 `node tests/worker-router.mjs`
 
+`php tests/outbox-lease.php` (requires SQLite3). Tests conditional SQL with competing callbacks, expired leases and reassignment. Processing claims expire after five minutes. External provider side effects still require retry-safe handling.
+
 WordPress integration tests require a separate configured WordPress database; do not run them against customer data.
 
 ## Scope of this public copy

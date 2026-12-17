@@ -101,6 +101,24 @@ final class Outbox
 		return $leased;
 	}
 
+	/** Rotate the lease before applying provider side effects. One callback can win. */
+	public function claim_result(string $uuid, string $lease_id): ?string
+	{
+		global $wpdb;
+		if ('' === $lease_id) {
+			return null;
+		}
+		$claim = wp_generate_uuid4();
+		$now = gmdate('Y-m-d H:i:s');
+		$table = self::table();
+		$updated = $wpdb->query($wpdb->prepare(
+			"UPDATE {$table} SET lease_id=%s, lease_until=%s, updated_at=%s
+			 WHERE uuid=%s AND status='leased' AND lease_id=%s AND lease_until >= %s",
+			$claim, gmdate('Y-m-d H:i:s', time() + 300), $now, $uuid, $lease_id, $now
+		));
+		return 1 === $updated ? $claim : null;
+	}
+
 	public function acknowledge(string $uuid, string $lease_id, bool $ok, array $result = array(), string $error = ''): bool
 	{
 		global $wpdb;
@@ -121,7 +139,7 @@ final class Outbox
 			return 1 === $wpdb->update(self::table(), array(
 				'status' => 'done', 'context' => wp_json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
 				'lease_id' => '', 'lease_until' => null, 'last_error' => '', 'updated_at' => $now,
-			), array('id' => (int) $row['id']), array('%s', '%s', '%s', '%s', '%s', '%s'), array('%d'));
+			), array('id' => (int) $row['id'], 'status' => 'leased', 'lease_id' => $lease_id), array('%s', '%s', '%s', '%s', '%s', '%s'), array('%d', '%s', '%s'));
 		}
 		$attempts = (int) $row['attempts'] + 1;
 		$status = $attempts >= self::MAX_ATTEMPTS ? 'failed' : 'pending';
@@ -130,7 +148,7 @@ final class Outbox
 		return 1 === $wpdb->update(self::table(), array(
 			'status' => $status, 'attempts' => $attempts, 'available_at' => gmdate('Y-m-d H:i:s', time() + $delay),
 			'lease_id' => '', 'lease_until' => null, 'last_error' => $this->clean_error($error), 'updated_at' => $now,
-		), array('id' => (int) $row['id']), array('%s', '%d', '%s', '%s', '%s', '%s', '%s'), array('%d'));
+		), array('id' => (int) $row['id'], 'status' => 'leased', 'lease_id' => $lease_id), array('%s', '%d', '%s', '%s', '%s', '%s', '%s'), array('%d', '%s', '%s'));
 	}
 
 	public function retry(string $uuid): bool
