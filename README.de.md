@@ -2,7 +2,7 @@
 
 Individuelles WordPress-Plugin für Lead-Management, Messenger-Kommunikation und Anrufereignisse.
 
-[English / Setup / Validierung](README.md) · [Portfolio](https://portfolio.bogdananisovec.workers.dev/)
+[English / Setup / Validierung](README.md) · [Portfolio](https://bohdan-anisovets.com/) · [Projekt ansehen](https://bohdan-anisovets.com/projects/crm/)
 
 ## Mein Beitrag
 
