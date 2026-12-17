@@ -2,7 +2,7 @@
 
 A WordPress plugin that brings website enquiries, messenger conversations and call events into one manager workflow.
 
-[Deutsch](README.de.md) · [Developer portfolio](https://portfolio.bogdananisovec.workers.dev/)
+[Deutsch](README.de.md) · [Developer portfolio](https://bohdan-anisovets.com/) · [View project](https://bohdan-anisovets.com/projects/crm/)
 
 ![Project preview](docs/preview-1.webp)
 
